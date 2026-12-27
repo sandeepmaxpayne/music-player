@@ -1,0 +1,41 @@
+workflows:
+  android-release:
+    name: My Music Player — Android Release (AAB & APK)
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      java: 21
+      # To sign with your upload key on Codemagic:
+      # 1. Go to Team settings > codemagic.yaml settings > Code signing identities > Android keystores
+      # 2. Upload music_player_upload.jks with alias "upload" and reference name "music_player_upload"
+      # 3. Uncomment the two lines below:
+      # android_signing:
+      #   - music_player_upload
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Analyze & run unit tests
+        script: |
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Configure Android signing (if uploaded in Codemagic)
+        script: |
+          if [ -n "${CM_KEYSTORE_PATH:-}" ] && [ -f "${CM_KEYSTORE_PATH}" ]; then
+            cat <<EOF > android/key.properties
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_KEYSTORE_PATH
+          EOF
+            echo "Release keystore configured from Codemagic."
+          else
+            echo "No keystore configured yet; building verification AAB & APK with debug signing."
+          fi
+      - name: Build release App Bundle (.aab)
+        script: flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+      - name: Build release APK (.apk)
+        script: flutter build apk --release --obfuscate --split-debug-info=build/debug-info
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+      - build/debug-info/**/*
