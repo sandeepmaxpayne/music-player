@@ -228,7 +228,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset('assets/hero_banner.jpg', fit: BoxFit.cover),
+                          Image.asset(
+                            'assets/hero_banner.jpg',
+                            fit: BoxFit.cover,
+                            cacheWidth: 1024,
+                            cacheHeight: 500,
+                          ),
                           DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(

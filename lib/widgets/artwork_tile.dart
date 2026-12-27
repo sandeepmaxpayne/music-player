@@ -52,6 +52,10 @@ class _ArtworkTileState extends State<ArtworkTile> {
   @override
   Widget build(BuildContext context) {
     final colors = _paletteFor(widget.track.album + widget.track.title);
+    final decodePx = (widget.size * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(64, 320);
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.borderRadius),
       child: SizedBox(
@@ -66,6 +70,8 @@ class _ArtworkTileState extends State<ArtworkTile> {
                 bytes,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
+                cacheWidth: decodePx,
+                cacheHeight: decodePx,
                 errorBuilder: (_, __, ___) => _fallback(colors),
               );
             }

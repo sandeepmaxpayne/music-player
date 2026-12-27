@@ -136,8 +136,18 @@ class _VinylVisualizerState extends State<VinylVisualizer>
                       width: discSize * 0.48,
                       height: discSize * 0.48,
                       child: widget.albumArt != null && widget.albumArt!.isNotEmpty
-                          ? Image.memory(widget.albumArt!, fit: BoxFit.cover)
-                          : Image.asset('assets/app_emblem.jpg', fit: BoxFit.cover),
+                          ? Image.memory(
+                              widget.albumArt!,
+                              fit: BoxFit.cover,
+                              cacheWidth: 320,
+                              cacheHeight: 320,
+                            )
+                          : Image.asset(
+                              'assets/app_emblem.jpg',
+                              fit: BoxFit.cover,
+                              cacheWidth: 320,
+                              cacheHeight: 320,
+                            ),
                     ),
                   ),
                   // Spindle hole

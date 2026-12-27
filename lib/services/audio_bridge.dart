@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'package:flutter/services.dart';
 import '../models/track.dart';
 
@@ -9,7 +10,12 @@ class AudioBridge {
   static const _channel = MethodChannel('com.appruloft.music_player/audio');
   static const _events = EventChannel('com.appruloft.music_player/audio_events');
 
-  final Map<String, Uint8List?> _artCache = {};
+  // Bounded LRU cache to keep anonymous RSS & bitmap memory well below Play P90 limits
+  static const int _maxCachedEntries = 48;
+  static const int _maxCachedBytes = 8 * 1024 * 1024; // 8 MB cap
+  final LinkedHashMap<String, Uint8List?> _artCache = LinkedHashMap();
+  int _cachedBytes = 0;
+
   Stream<PlayerSnapshot>? _stateStream;
 
   Stream<PlayerSnapshot> get stateStream {
@@ -18,6 +24,39 @@ class AudioBridge {
         .where((e) => e is Map)
         .map((e) => PlayerSnapshot.fromMap(e as Map));
     return _stateStream!;
+  }
+
+  /// Frees cached album art bytes when UI is backgrounded or under memory pressure.
+  void trimArtworkCache({bool aggressive = false}) {
+    if (aggressive) {
+      _artCache.clear();
+      _cachedBytes = 0;
+      return;
+    }
+    while (_artCache.length > (_maxCachedEntries ~/ 2) || _cachedBytes > (_maxCachedBytes ~/ 2)) {
+      if (_artCache.isEmpty) break;
+      final oldestKey = _artCache.keys.first;
+      final removed = _artCache.remove(oldestKey);
+      _cachedBytes -= removed?.lengthInBytes ?? 0;
+    }
+  }
+
+  void _putCache(String id, Uint8List? bytes) {
+    if (_artCache.containsKey(id)) {
+      final prev = _artCache.remove(id);
+      _cachedBytes -= prev?.lengthInBytes ?? 0;
+    }
+    final size = bytes?.lengthInBytes ?? 0;
+    while (_artCache.isNotEmpty &&
+        (_artCache.length >= _maxCachedEntries || _cachedBytes + size > _maxCachedBytes)) {
+      final oldestKey = _artCache.keys.first;
+      final removed = _artCache.remove(oldestKey);
+      _cachedBytes -= removed?.lengthInBytes ?? 0;
+    }
+    if (size <= _maxCachedBytes) {
+      _artCache[id] = bytes;
+      _cachedBytes += size;
+    }
   }
 
   Future<bool> checkPermission() async {
@@ -39,10 +78,7 @@ class AudioBridge {
   Future<List<AudioTrack>> scanAudio() async {
     try {
       final raw = await _channel.invokeMethod<List<dynamic>>('scanAudio') ?? [];
-      return raw
-          .whereType<Map>()
-          .map((m) => AudioTrack.fromMap(m))
-          .toList();
+      return raw.whereType<Map>().map((m) => AudioTrack.fromMap(m)).toList();
     } on PlatformException {
       return [];
     }
@@ -84,16 +120,20 @@ class AudioBridge {
   }
 
   Future<Uint8List?> getAlbumArt(AudioTrack track) async {
-    if (_artCache.containsKey(track.id)) return _artCache[track.id];
+    if (_artCache.containsKey(track.id)) {
+      final value = _artCache.remove(track.id);
+      _artCache[track.id] = value; // mark most recently used
+      return value;
+    }
     try {
       final bytes = await _channel.invokeMethod<Uint8List>('getAlbumArt', {
         'uri': track.uri,
         'albumId': track.albumId,
       });
-      _artCache[track.id] = bytes;
+      _putCache(track.id, bytes);
       return bytes;
     } on PlatformException {
-      _artCache[track.id] = null;
+      _putCache(track.id, null);
       return null;
     }
   }

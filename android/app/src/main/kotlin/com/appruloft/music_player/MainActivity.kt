@@ -91,6 +91,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(positionTicker)
+        pendingPermissionResult = null
+        pendingPickerResult = null
+        eventSink = null
         mediaController?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
@@ -606,25 +609,48 @@ class MainActivity : FlutterActivity() {
             val mmr = MediaMetadataRetriever()
             try {
                 mmr.setDataSource(this, Uri.parse(uriStr))
-                bytes = mmr.embeddedPicture
+                val rawArt = mmr.embeddedPicture
+                if (rawArt != null && rawArt.isNotEmpty()) {
+                    bytes = downscaleImageBytes(rawArt, 320)
+                }
             } catch (_: Exception) {
             } finally {
                 try { mmr.release() } catch (_: Exception) {}
             }
             if (bytes == null && albumId > 0L && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                var bmp: android.graphics.Bitmap? = null
                 try {
                     val albumUri = ContentUris.withAppendedId(
                         Uri.parse("content://media/external/audio/albumart"),
                         albumId
                     )
-                    val bmp = contentResolver.loadThumbnail(albumUri, Size(300, 300), null)
+                    bmp = contentResolver.loadThumbnail(albumUri, Size(300, 300), null)
                     val out = ByteArrayOutputStream()
-                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out)
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, out)
                     bytes = out.toByteArray()
-                } catch (_: Exception) {}
+                } catch (_: Exception) {
+                } finally {
+                    bmp?.recycle()
+                }
             }
             mainHandler.post { result.success(bytes) }
         }
+    }
+
+    private fun downscaleImageBytes(raw: ByteArray, maxDim: Int): ByteArray {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / sample > maxDim * 2 || bounds.outHeight / sample > maxDim * 2) {
+            sample *= 2
+        }
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val decoded = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, opts)
+            ?: return raw
+        val out = ByteArrayOutputStream()
+        decoded.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, out)
+        decoded.recycle()
+        return out.toByteArray()
     }
 
     private fun handleSetQueueAndPlay(call: MethodCall, result: MethodChannel.Result) {
