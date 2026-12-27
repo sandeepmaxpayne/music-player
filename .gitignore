@@ -9,16 +9,21 @@
 .history
 .svn/
 
+# Signing & Secrets (NEVER commit)
+*.jks
+*.keystore
+*.pem
+*.p12
+android/key.properties
+key.properties
+*.env
+.env*
+
 # IntelliJ related
 *.iml
 *.ipr
 *.iws
 .idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -29,6 +34,8 @@
 .pub-cache/
 .pub/
 /build/
+android/.gradle/
+android/local.properties
 
 # Web related
 lib/generated_plugin_registrant.dart
