@@ -1,14 +1,24 @@
 workflows:
   android-release:
-    name: My Music Player — Android Release (AAB & APK)
+    name: My Music Player — Android Release & Play Draft
     max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: master
+          include: true
+          source: true
     environment:
       flutter: stable
       java: 21
-      # To sign with your upload key on Codemagic:
-      # 1. Go to Team settings > codemagic.yaml settings > Code signing identities > Android keystores
-      # 2. Upload music_player_upload.jks with alias "upload" and reference name "music_player_upload"
-      # 3. Uncomment the two lines below:
+      groups:
+        # Create this variable group in Codemagic with secret variable:
+        # GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS = contents of play_console_publisher_key.json
+        - google_credentials
+      # Upload music_player_upload.jks under Team settings > codemagic.yaml settings >
+      # Code signing identities > Android keystores (alias: "upload", ref: "music_player_upload")
+      # then uncomment these two lines:
       # android_signing:
       #   - music_player_upload
     scripts:
@@ -39,3 +49,8 @@ workflows:
       - build/app/outputs/bundle/release/*.aab
       - build/app/outputs/flutter-apk/*.apk
       - build/debug-info/**/*
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
