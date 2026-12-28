@@ -1,24 +1,26 @@
 # Privacy Policy — My Music Player
 
-**Effective Date:** December 27, 2026
+**App Name:** My Music Player
 **Package Name:** `com.appruloft.music_player`
+**Developer / Entity:** Sandeep Dutta (AppRuLoft)
+**Effective Date:** December 28, 2026
+**Last Updated:** December 28, 2026
+**Public HTML Privacy Policy URL:** https://sandeepmaxpayne.github.io/music-player/
 
 ## 1. Overview
-My Music Player is an offline local audio player designed solely to browse and play `.mp3` and `.wav` files stored on your device.
+My Music Player is a 100% offline, ad-free local MP3 and WAV music player developed and published on Google Play by **Sandeep Dutta (AppRuLoft)**.
 
-## 2. Data Collection & Privacy
-- **No data collection:** My Music Player does **not** collect, store, transmit, sell, or share any personal information, usage analytics, device identifiers, IP addresses, or audio files.
-- **No internet access:** The app does **not** request the `INTERNET` permission and operates 100% offline.
-- **No ads or third-party trackers:** The app contains no advertisements, analytics SDKs, or third-party tracking libraries.
+## 2. Data Access, Collection, Use & Sharing
+- **Local audio access only:** Reads local `.mp3` and `.wav` files solely on-device for playback and artwork display.
+- **Personal or sensitive data collected:** None.
+- **No internet access:** Does **not** request the `INTERNET` permission.
+- **No ads or third-party trackers:** Zero advertisements, analytics SDKs, or tracking libraries.
 
-## 3. Permissions Used
-- **Read Audio (`READ_MEDIA_AUDIO` on Android 13+, `READ_EXTERNAL_STORAGE` on Android 12 and below):** Used strictly on-device to discover and play local `.mp3` and `.wav` audio files.
-- **Foreground Media Playback (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) & Notifications (`POST_NOTIFICATIONS`):** Used strictly to keep your music playing smoothly in the background and show standard media playback controls.
-- You may also use Android's system file/folder picker (Storage Access Framework) to select `.mp3` or `.wav` files directly without granting broad media permissions.
+## 3. Data Security, Retention & Deletion Policy
+- **Server-side retention:** Zero user data is stored on any server.
+- **On-device deletion:** Favorites and imported file URIs remain solely in Android's sandboxed `SharedPreferences`. Clear anytime via **Settings → Apps → My Music Player → Storage & cache → Clear storage**, or uninstall the app.
 
-## 4. Local Preferences
-Favorite track selections and manually imported file URIs are stored exclusively on your device using Android `SharedPreferences` and are removed when you clear app storage or uninstall the app.
-
-## 5. Contact
-If you have any questions about this privacy policy, contact us at:
-**Email:** `dutta15developer@gmail.com`
+## 4. Privacy Point of Contact
+- **Developer / Entity:** Sandeep Dutta (AppRuLoft)
+- **Email:** `dutta15developer@gmail.com`
+- **Location:** India

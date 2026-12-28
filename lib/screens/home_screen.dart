@@ -5,6 +5,7 @@ import '../services/audio_bridge.dart';
 import '../widgets/artwork_tile.dart';
 import '../widgets/mini_player.dart';
 import 'now_playing_screen.dart';
+import 'privacy_policy_screen.dart';
 
 enum _SortOption { title, recent, duration, format }
 
@@ -742,7 +743,8 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFF141828),
         title: const Text('About My Music Player', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
         content: const Text(
-          'Version 2.0.0\n\n'
+          'Version 2.0.0\n'
+          'Developer: Sandeep Dutta (AppRuLoft)\n\n'
           '• Plays local MP3 and lossless WAV files\n'
           '• Background playback with system media controls (AndroidX Media3)\n'
           '• 100% offline — zero ads, zero trackers, no internet permission\n'
@@ -751,6 +753,15 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(color: Colors.white70, height: 1.45),
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+              );
+            },
+            child: const Text('Privacy Policy', style: TextStyle(color: Color(0xFF38E8FF))),
+          ),
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
         ],
       ),
