@@ -13,14 +13,8 @@ workflows:
       flutter: stable
       java: 21
       groups:
-        # Create this variable group in Codemagic with secret variable:
-        # GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS = contents of play_console_publisher_key.json
         - google_credentials
-      # Upload music_player_upload.jks under Team settings > codemagic.yaml settings >
-      # Code signing identities > Android keystores (alias: "upload", ref: "music_player_upload")
-      # then uncomment these two lines:
-      # android_signing:
-      #   - music_player_upload
+        - android_signing
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
@@ -28,18 +22,19 @@ workflows:
         script: |
           flutter analyze --no-fatal-infos
           flutter test
-      - name: Configure Android signing (if uploaded in Codemagic)
+      - name: Configure Android signing
         script: |
-          if [ -n "${CM_KEYSTORE_PATH:-}" ] && [ -f "${CM_KEYSTORE_PATH}" ]; then
+          if [ -n "${CM_KEYSTORE_BASE64:-}" ]; then
+            echo "$CM_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/android/app/upload-keystore.jks"
             cat <<EOF > android/key.properties
           storePassword=$CM_KEYSTORE_PASSWORD
           keyPassword=$CM_KEY_PASSWORD
           keyAlias=$CM_KEY_ALIAS
-          storeFile=$CM_KEYSTORE_PATH
+          storeFile=upload-keystore.jks
           EOF
-            echo "Release keystore configured from Codemagic."
+            echo "Release upload keystore decoded and configured."
           else
-            echo "No keystore configured yet; building verification AAB & APK with debug signing."
+            echo "No signing secret found; building debug-signed verification artifacts."
           fi
       - name: Build release App Bundle (.aab)
         script: flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
